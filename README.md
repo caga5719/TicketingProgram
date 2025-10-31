@@ -1,3 +1,4 @@
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/RhIpz40f)
 # HW 3: EventPass Ticket Manager
 
 This homework focuses on designing and building a complete system from the ground up. You’ll create `EventPass`, a C++ command-line ticketing platform, applying key object-oriented programming concepts like inheritance, dynamic dispatch, and design patterns. The goal is to design a system that manages user roles, ticket sales with fees, and simulates high-demand events, helping you build and refine your skills in system design and implementation.
