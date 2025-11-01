@@ -1,0 +1,7 @@
+event_id,event_name,category,type,subtype,organizer_id,venue,date,base_price,vip_price,standard_price,economy_price,capacity,sold,available,status,transaction_id,attendee_id,tier,purchase_date,qty,total,attendee_fee,org_fee,result
+101,Rock Concert,Music,Concert,Rock,1,City Arena,2024-06-15,50.00,150.00,75.00,50.00,5000,4500,500,Limited,1001,6,Standard,2024-05-01,2,165.00,15.00,12.00,Success
+101,Rock Concert,Music,Concert,Rock,1,City Arena,2024-06-15,50.00,150.00,75.00,50.00,5000,4500,500,Limited,1002,7,VIP,2024-05-02,1,165.00,15.00,12.00,Success
+102,Basketball Game,Sports,Game,Basketball,2,Sports Center,2024-07-20,75.00,200.00,100.00,75.00,10000,8000,2000,Available,1003,8,Economy,2024-06-10,1,82.50,7.50,6.00,Success
+103,Romeo and Juliet,Theater,Play,Drama,3,Main Theater,2024-08-05,40.00,120.00,60.00,40.00,800,750,50,Limited,1004,9,Standard,2024-07-01,2,132.00,12.00,9.60,Success
+104,Tech Summit,Conference,TechConference,General,4,Convention Center,2024-09-10,100.00,300.00,150.00,100.00,2000,1200,800,Available,1005,10,Economy,2024-08-15,1,110.00,10.00,8.00,Success
+105,Painting Workshop,Workshop,ArtShow,Painting,5,Art Studio,2024-10-01,30.00,90.00,45.00,30.00,50,45,5,Limited,1006,6,Standard,2024-09-20,1,49.50,4.50,3.60,Success

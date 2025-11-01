@@ -1,0 +1,11 @@
+user_id,user_type,username,email,password,balance,name,org_name,join_date
+1,Organizer,concert_guy,mike@concerts.com,pass123,25000.50,Mike Johnson,MJ Events,2024-01-15
+2,Organizer,sportsfan22,sarah@sports.net,abc456,18500.00,Sarah Chen,Sports Plus,2024-02-10
+3,Organizer,broadway_bob,bob@theater.com,theater1,30000.75,Bob Williams,Bob's Shows,2024-03-05
+4,Organizer,techie,alex@techconf.org,tech123,12000.00,Alex Kumar,TechTalks,2024-04-20
+5,Organizer,artlover,emma@gallery.com,art456,8500.25,Emma Davis,Art Space,2024-05-15
+6,Attendee,john123,john@email.com,john1,500.00,John Smith,,2024-06-01
+7,Attendee,amy_w,amy@email.com,amy123,750.50,Amy Wilson,,2024-06-10
+8,Attendee,dave88,dave@email.com,dave1,300.00,Dave Brown,,2024-07-05
+9,Attendee,lisa_m,lisa@email.com,lisa22,1000.00,Lisa Martinez,,2024-07-20
+10,Attendee,chris2024,chris@email.com,chris1,425.75,Chris Lee,,2024-08-01
