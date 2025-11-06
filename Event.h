@@ -8,12 +8,12 @@
 class Event {
     private:
         std::string type_;
-        double ticket_price_
+        double ticket_price_;
 
 
 
     public:
-    Event();
+        Event();
     
 
 
