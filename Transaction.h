@@ -31,7 +31,7 @@ public:
     double get_net_to_organizer() const { return net_to_organizer_; }
     std::string get_status() const { return status_; }
     time_t get_timestamp() const { return timestamp_; }
-    
+
     void DisplayTransaction() const;
     
     std::string GetStatusString() const { return status_; }
@@ -51,4 +51,4 @@ private:
     time_t timestamp_;
 };
 
-#endif // TRANSACTION_H
+#endif

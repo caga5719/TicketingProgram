@@ -8,31 +8,34 @@
 #include "User.h"
 #include "Event.h"
 
-// Base Event class
 class Event {
 public:
-    Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer);
-
+    Event(int event_id, std::string type, std::string subtype, double ticket_price,
+          std::string ticket_tier, int starting_inventory, Organizer* organizer);
+          
     virtual ~Event();
     
-    int GetEventID() const { return event_id_; }
-    double GetTicketPrice() const { return ticket_price_; }
-    std::string GetType() const { return type_; }
-    std::string GetSubtype() const { return subtype_; }
-    std::string GetTicketTier() const { return ticket_tier_; }
-    std::string GetStatus() const { return status_; }
-    int GetAvailableInventory() const { return available_inventory_; }
-    int GetTotalInventory() const { return total_inventory_; }
-    int GetHeldInventory() const { return held_inventory_; }
-    int GetSoldInventory() const { return sold_inventory_; }
+    int get_event_id() const { return event_id_; }
+    double get_ticket_price() const { return ticket_price_; }
+    std::string get_type() const { return type_; }
+    std::string get_subtype() const { return subtype_; }
+    std::string get_ticket_tier() const { return ticket_tier_; }
+    std::string get_status() const { return status_; }
+    int get_available_inventory() const { return available_inventory_; }
+    int get_total_inventory() const { return total_inventory_; }
+    int get_held_inventory() const { return held_inventory_; }
+    int get_sold_inventory() const { return sold_inventory_; }
+    std::map<std::string, double> get_sales_data() const;
+
+
     bool IsSalesOpen() const { return sales_open_; }
     Organizer* GetOrganizer() const { return organizer_; }
     
     int GetHeldTicketsForAttendee(Attendee* attendee) const;
     
-    void SetTicketPrice(double price) { ticket_price_ = price; }
-    void SetTicketTier(std::string tier) { ticket_tier_ = tier; }
-    void SetSalesOpen(bool open) { sales_open_ = open; }
+    void set_ticket_price(double price) { ticket_price_ = price; }
+    void set_ticket_tier(std::string tier) { ticket_tier_ = tier; }
+    void set_sales_open(bool open) { sales_open_ = open; }
     
     void UpdateStatus();
     
@@ -42,7 +45,6 @@ public:
     
     void DisplayEventInfo() const;
     
-    std::map<std::string, double> GetSalesData() const;
     
 protected:
     int event_id_;
@@ -147,7 +149,6 @@ public:
     ~Musical() override;
 };
 
-// Convention subtypes
 class Comics : public Convention {
 public:
     Comics(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer);
@@ -166,7 +167,6 @@ public:
     ~Technology() override;
 };
 
-// Workshop subtypes
 class Cars : public Workshop {
 public:
     Cars(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer);
@@ -185,4 +185,4 @@ public:
     ~Photography() override;
 };
 
-#endif // EVENT_H
+#endif 

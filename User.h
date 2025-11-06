@@ -9,27 +9,23 @@
 
 class User {
 public:
-    // Constructor
+
     User(std::string user_ID, std::string password, std::string role, double starting_balance);
-    
-    // Virtual destructor
     virtual ~User();
     
-    // Getters
-    std::string GetUserID() const { return user_id_; }
-    std::string GetPassword() const { return password_; }
-    std::string GetRole() const { return role_; }
-    double GetAccountBalance() const { return account_balance_; }
+    std::string get_user_ID() const { return user_id_; }
+    std::string get_password() const { return password_; }
+    std::string get_role() const { return role_; }
+    double get_account_balance() const { return account_balance_; }
     
-    // Setters
-    void SetUserID(std::string user_ID) { user_id_ = user_ID; }
-    void SetPassword(std::string password) { password_ = password; }
-    
-    // Account management
+
+    void set_user_ID(std::string user_ID) { user_id_ = user_ID; }
+    void set_password(std::string password) { password_ = password; }
+
     virtual void UpdateAccountBalance(double amount);
     void AddUserEvent(Event* event);
     
-    // Pure virtual methods
+
     virtual void DisplayUserEvents() const = 0;
     virtual void DisplayMenu() = 0;
     
@@ -46,8 +42,6 @@ class Organizer : public User {
 public:
 
     Organizer(std::string user_ID, std::string password, double starting_balance);
-    
-
     ~Organizer() override;
     
 
@@ -87,4 +81,4 @@ private:
     std::map<int, time_t> held_tickets_timestamps_;
 };
 
-#endif // USER_H
+#endif
