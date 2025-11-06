@@ -12,8 +12,8 @@
 
 class EventManager {
     private:
-        static EventManager* instance_;
-        std::map<std::string, Event*> events_;
+        EventManager();
+        
         static EventManager* instance_;
         
         static int next_user_id_;
@@ -23,15 +23,20 @@ class EventManager {
         std::map<int, Event*> events_;
         std::map<std::string, User*> users_;
         std::vector<Transaction*> transaction_history_;
-        User* current_logged_in_user_;
-        std::ofstream trans_log_writer_;
-        const double ATTENDEE_FEE_PERCENT_;
-        const double ORGANIZER_FEE_PERCENT_;
 
+        User* current_logged_in_user_;
+
+        void ClearTerminal();
+        void WaitForEnter();
 
 
     public:
         static EventManager* Instance();
+
+        //Inorder to prevent copying or assigning a value to the singleton
+        EventManager(const EventManager&) = delete;
+        EventManager& operator=(const EventManager&) = delete;
+
         static int RetrieveUserID();
         static int RetrieveTransactionID();	
         static int RetrieveEventID();	
@@ -60,7 +65,7 @@ class EventManager {
         void RunAttendeeMenu(Attendee* att);
 
         static constexpr double ATTENDEE_FEE = .10;
-        static constexpr double ORGANIZER_FEE = .10;
+        static constexpr double ORGANIZER_FEE = .15;
 
         ~EventManager();
         

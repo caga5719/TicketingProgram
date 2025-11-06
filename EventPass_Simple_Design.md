@@ -37,7 +37,6 @@ This document describes the design for EventPass, a ticket management system for
 - `std::map<std::string, User*> users_` - Map of user_ID to User pointers
 - `std::vector<Transaction*> transaction_history_` - All transactions (successful and failed)
 - `User* current_logged_in_user_` - Pointer to currently logged-in user
-- `std::ofstream trans_log_writer_` - Output stream for writing transaction log
 - `const double ATTENDEE_FEE_PERCENT_` - Fee percentage charged to attendees (e.g., 10%)
 - `const double ORGANIZER_FEE_PERCENT_` - Fee percentage deducted from organizers (e.g., 5%)
 
