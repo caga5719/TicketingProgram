@@ -5,22 +5,17 @@
 #include <iomanip>
 #include <algorithm>
 
-// Initialize static members
 EventManager* EventManager::instance_ = nullptr;
 int EventManager::next_user_id_ = 1000;
 int EventManager::next_transaction_id_ = 1;
 int EventManager::next_event_id_ = 1;
 
-// Private constructor
 EventManager::EventManager() : current_logged_in_user_(nullptr) {
-    // Load initial data from CSV files
     LoadUsersFromCSV("users.csv");
     LoadEventsFromCSV("event_history.csv");
 }
 
-// Destructor
 EventManager::~EventManager() {
-    // Clean up dynamically allocated memory
     for (auto& pair : users_) {
         delete pair.second;
     }
@@ -34,7 +29,7 @@ EventManager::~EventManager() {
     }
 }
 
-// Singleton accessor
+
 EventManager* EventManager::Instance() {
     if (instance_ == nullptr) {
         instance_ = new EventManager();
@@ -42,7 +37,7 @@ EventManager* EventManager::Instance() {
     return instance_;
 }
 
-// Static ID generators
+
 int EventManager::RetrieveUserID() {
     return next_user_id_++;
 }
@@ -55,9 +50,8 @@ int EventManager::RetrieveEventID() {
     return next_event_id_++;
 }
 
-// User management
+
 void EventManager::AddUser(std::string user_ID, std::string password, std::string role, double starting_balance) {
-    // Check if user already exists
     if (users_.find(user_ID) != users_.end()) {
         std::cout << "User ID already exists. Please choose a different ID.\n";
         return;
@@ -70,40 +64,39 @@ void EventManager::AddUser(std::string user_ID, std::string password, std::strin
     } else if (role == "Attendee") {
         new_user = new Attendee(user_ID, password, starting_balance);
     } else {
-        std::cout << "Invalid role.\n";
+        std::cout << "Invalid role."<<std::endl;
         return;
     }
     
     users_[user_ID] = new_user;
-    std::cout << "User created successfully!\n";
+    std::cout << "User created successfully!"<<std::endl;
 }
 
 User* EventManager::LoginUser(std::string user_ID, std::string password) {
     auto it = users_.find(user_ID);
     
     if (it == users_.end()) {
-        std::cout << "User not found.\n";
+        std::cout << "User not found."<<std::endl;
         return nullptr;
     }
     
     if (it->second->get_password() != password) {
-        std::cout << "Incorrect password.\n";
+        std::cout << "Incorrect password."<<std::endl;
         return nullptr;
     }
     
     current_logged_in_user_ = it->second;
-    std::cout << "Login successful! Welcome, " << user_ID << "\n";
+    std::cout << "Login successful! Welcome, " << user_ID <<std::endl;
     return it->second;
 }
 
-// Event management
 void EventManager::DisplayAllEvents() {
     if (events_.empty()) {
-        std::cout << "No events available.\n";
+        std::cout << "No events available."<<std::endl;
         return;
     }
     
-    std::cout << "\n=== All Events ===\n";
+    std::cout << "\nAll Events"<<std::endl;
     for (const auto& pair : events_) {
         pair.second->DisplayEventInfo();
     }
@@ -112,7 +105,7 @@ void EventManager::DisplayAllEvents() {
 void EventManager::DisplayAvailableEvents() {
     bool found = false;
     
-    std::cout << "\n=== Available Events ===\n";
+    std::cout << "\nAvailable Events"<<std::endl;
     for (const auto& pair : events_) {
         Event* event = pair.second;
         if (event->IsSalesOpen() && event->get_available_inventory() > 0) {
@@ -122,7 +115,7 @@ void EventManager::DisplayAvailableEvents() {
     }
     
     if (!found) {
-        std::cout << "No available events at this time.\n";
+        std::cout << "No available events at this time."<<std::endl;
     }
 }
 
@@ -131,7 +124,6 @@ Event* EventManager::CreateEventFactory(std::string type, std::string subtype, d
     int event_id = RetrieveEventID();
     Event* new_event = nullptr;
     
-    // Factory pattern - create appropriate event based on type and subtype
     if (type == "Music") {
         if (subtype == "Pop") {
             new_event = new Pop(event_id, price, ticket_tier, inventory, organizer);
@@ -177,7 +169,7 @@ Event* EventManager::CreateEventFactory(std::string type, std::string subtype, d
     if (new_event) {
         events_[event_id] = new_event;
     } else {
-        std::cout << "Invalid event type or subtype.\n";
+        std::cout << "Invalid event type or subtype."<<std::endl;
     }
     
     return new_event;
@@ -191,7 +183,6 @@ Event* EventManager::GetEventByID(int event_id) {
     return nullptr;
 }
 
-// Transaction management
 void EventManager::AddTransaction(Transaction* trans) {
     transaction_history_.push_back(trans);
     LogTransactionToCSV(trans);
@@ -241,7 +232,7 @@ void EventManager::LoadUsersFromCSV(std::string filename) {
     std::ifstream infile(filename);
     
     if (!infile.is_open()) {
-        std::cout << "Could not open " << filename << ". Starting with empty user database.\n";
+        std::cout << "Could not open " << filename << ". Starting with empty user database."<<std::endl;
         return;
     }
     
@@ -270,7 +261,7 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
     std::ifstream infile(filename);
     
     if (!infile.is_open()) {
-        std::cout << "Could not open " << filename << ". Starting with empty event database.\n";
+        std::cout << "Could not open " << filename << ". Starting with empty event database."<<std::endl;
         return;
     }
     
@@ -303,21 +294,19 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
     }
     
     infile.close();
-    std::cout << "Loaded events from " << filename << "\n";
+    std::cout << "Loaded events from " << filename <<std::endl;
 }
 
-// Helper Clear terminal ouptut
 void EventManager::ClearTerminal() {
     std::cout << "\n\n\n\n\n";
 }
-//Press enter to move onto next step
+
 void EventManager::WaitForEnter() {
     std::cout << "\nPress Enter to continue...";
     std::cin.ignore();
     std::cin.get();
 }
 
-// Main menu operations
 void EventManager::RunMainMenu() {
     bool running = true;
     
@@ -347,7 +336,6 @@ void EventManager::RunMainMenu() {
         }
         
         if (choice == 1 || choice == 2) {
-            // Login
             std::string user_id, password;
             std::cout << "Enter User ID: ";
             std::getline(std::cin, user_id);
@@ -365,11 +353,9 @@ void EventManager::RunMainMenu() {
                     if (att) RunAttendeeMenu(att);
                 }
                 
-                // Check expired holds after user logs out
                 CheckAndReleaseExpiredHolds();
             }
         } else if (choice == 3 || choice == 4) {
-            // Create account
             std::string user_id, password;
             double balance;
             std::string role = (choice == 3) ? "Organizer" : "Attendee";
@@ -495,7 +481,7 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                           << org->get_account_balance() <<std::endl;
                 WaitForEnter();
                 break;
-            case 9: { // Update password
+            case 9: {
                 std::string new_password;
                 std::cout << "Enter new password: ";
                 std::getline(std::cin, new_password);
@@ -553,7 +539,7 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
                 WaitForEnter();
                 break;
             }
-            case 4: // View my tickets
+            case 4: 
                 att->ViewPurchasedTickets();
                 WaitForEnter();
                 break;
@@ -566,7 +552,7 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
                           << att->get_account_balance() <<std::endl;
                 WaitForEnter();
                 break;
-            case 7: { // Update password
+            case 7: { 
                 std::string new_password;
                 std::cout << "Enter new password: ";
                 std::getline(std::cin, new_password);
@@ -575,7 +561,7 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
                 WaitForEnter();
                 break;
             }
-            case 0: // Logout
+            case 0: 
                 logged_in = false;
                 std::cout << "Logging out..."<<std::endl;
                 break;

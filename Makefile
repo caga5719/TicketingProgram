@@ -1,28 +1,25 @@
-CXX = g++ 
-FLAGS = -std=c++17 -Wall -Werror -Wpedantic
+CXX = g++
+CXXFLAGS = -std=c++11 -Wall -Wextra -g
 
-all: main
+TARGET = eventpass
 
-main: main.cpp EventManager.o Event.o User.o Transaction.o
-	${CXX} ${FLAGS} main.cpp EventManager.o Event.o User.o Transaction.o -o main
+SOURCES = main.cpp EventManager.cpp User.cpp Event.cpp Transaction.cpp
 
-event_test: Event.o main.cpp
-	${CXX} ${FLAGS} main.cpp Event.o -o event_main
+OBJECTS = $(SOURCES:.cpp=.o)
 
-user_test: User.o main.cpp
-	${CXX} ${FLAGS} main.cpp User.o -o user_main
+HEADERS = EventManager.h User.h Event.h Transaction.h
 
-EventManager.o: EventManager.cpp
-	${CXX} ${FLAGS} EventManager.cpp -c
+all: $(TARGET)
 
-Event.o: Event.cpp
-	${CXX} ${FLAGS} Event.cpp -c
+$(TARGET): $(OBJECTS)
+	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJECTS)
 
-User.o: User.cpp
-	${CXX} ${FLAGS} User.cpp -c
+# Compile source files in SOURCE to object files automatically
+%.o: %.cpp $(HEADERS)
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-Transaction.o: Transaction.cpp
-	${CXX} ${FLAGS} Transaction.cpp -c
+clean:
+	rm -f $(OBJECTS) $(TARGET)
 
-clean: 
-	rm -rf *.o main
+run: $(TARGET)
+	./$(TARGET)

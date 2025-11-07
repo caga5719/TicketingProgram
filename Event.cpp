@@ -55,22 +55,98 @@ std::map<std::string, double> Event::get_sales_data() const {
 };
 
 
-//Should complete after basic functionality is completed
+int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
+    auto it = held_tickets_map_.find(attendee);
+    if (it != held_tickets_map_.end()) {
+        return it->second.quantity_;
+    }
+    return 0;
+}
 
-/*int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
+
+bool Event::HoldTickets(Attendee* attendee, int quantity) {
+    if (!sales_open_) {
+        std::cout << "Sales are closed for this event.\n";
+        return false;
+    }
     
-};*/
-
-/*bool HoldTickets(Attendee* attendee, int quantity){
+    if (quantity > available_inventory_) {
+        std::cout << "Not enough tickets available.\n";
+        return false;
+    }
     
+    // Move tickets from available to held
+    available_inventory_ -= quantity;
+    held_inventory_ += quantity;
+    
+    // Record hold with timestamp
+    time_t hold_time = time(nullptr);
+    held_tickets_map_[attendee] = HeldTicket(quantity, hold_time, attendee);
+    
+    UpdateStatus();
+    std::cout << "Successfully held " << quantity << " ticket(s) for 15 minutes."<<std::endl;
+    return true;
+}
 
-    return false;
-};
+bool Event::ReleaseExpiredHolds() {
+    bool released_any = false;
+    time_t current_time = time(nullptr);
+    
+    auto it = held_tickets_map_.begin();
+    while (it != held_tickets_map_.end()) {
+        double elapsed = difftime(current_time, it->second.hold_start_time_);
+        
+        if (elapsed >= HOLD_TIMEOUT_SECONDS_) {
+            // Release expired hold
+            int quantity = it->second.quantity_;
+            held_inventory_ -= quantity;
+            available_inventory_ += quantity;
+            
+            std::cout << "Released " << quantity << " expired held ticket(s) for Event ID: " 
+                      << event_id_ <<std::endl;
+            
+            it = held_tickets_map_.erase(it);
+            released_any = true;
+        } else {
+            ++it;
+        }
+    }
+    
+    if (released_any) {
+        UpdateStatus();
+    }
+    
+    return released_any;
+}
 
-/*bool ReleaseExpiredHolds();
-bool FinalizePurchase(Attendee* attendee, int quantity);
-
-*/
+bool Event::FinalizePurchase(Attendee* attendee, int quantity) {
+    // Check if tickets are held by this attendee
+    auto it = held_tickets_map_.find(attendee);
+    if (it == held_tickets_map_.end()) {
+        return false;
+    }
+    
+    if (it->second.quantity_ != quantity) {
+        return false;
+    }
+    
+    // Check if hold has expired
+    time_t current_time = time(nullptr);
+    double elapsed = difftime(current_time, it->second.hold_start_time_);
+    if (elapsed >= HOLD_TIMEOUT_SECONDS_) {
+        return false;
+    }
+    
+    // Finalize purchase - move from held to sold
+    held_inventory_ -= quantity;
+    sold_inventory_ += quantity;
+    
+    // Remove from held tickets map
+    held_tickets_map_.erase(it);
+    
+    UpdateStatus();
+    return true;
+}
 
 Music::Music(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
 : Event(event_id, "Music", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {

@@ -6,7 +6,6 @@
 
 #include "Transaction.h"
 #include "User.h"
-#include "Event.h"
 
 class Event {
 public:

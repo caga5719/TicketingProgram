@@ -1,26 +1,13 @@
+#include "EventManager.h"
 #include <iostream>
 
-/*#include "Event.h"
-#include "EventManager.h"
-#include "User.h"
-*/
-#include "Transaction.h"
-
-#include <sstream>
-
-int main () {
-    std::cout<<"Entering main function..."<<std::endl;
+int main() {
+    // Get EventManager singleton instance
+    // This automatically loads CSV data in the constructor
+    EventManager* em = EventManager::Instance();
     
-    User();
-
-    /*
-    EventManager::Instance();
-
-    Event();
+    // Run the main menu
+    em->RunMainMenu();
     
-    Transaction();
-    */
-
-
     return 0;
 }
