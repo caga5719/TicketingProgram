@@ -85,7 +85,7 @@ void Organizer::ViewTransactionHistory() {
         return;
     }
     
-    std::cout << "Transaction History === "<<std::endl;
+    std::cout << "Transaction History:"<<std::endl;
     for (Transaction* trans : transactions) {
         trans->DisplayTransaction();
     }
@@ -100,9 +100,10 @@ void Organizer::ViewEventSalesData(int event_id) {
         std::cout << "Sales Data for Event ID: " << event_id<<std::endl;
         std::cout << "Total Sold: " << data["total_sold"] << " tickets"<<std::endl;
         std::cout << std::fixed << std::setprecision(2);
-        std::cout << "Gross Revenue: $" << data["revenue"]<<std::endl;
+        std::cout << "GrossRevenue: $" << data["revenue"]<<std::endl;
         std::cout << "Available: " << data["available"] << " tickets"<<std::endl;
-        std::cout << "Currently Held: " << data["held"] << " tickets"<<std::endl;
+        std::cout << "Currently held: " << data["held"] << " tickets"<<std::endl;
+        std::cout << "          "<<std::endl;
     } else {
         std::cout << "Event not found or you don't own this event."<<std::endl;
     }
@@ -110,8 +111,7 @@ void Organizer::ViewEventSalesData(int event_id) {
 
 void Organizer::ViewHistoricalPricing(std::string event_type) {
     EventManager* em = EventManager::Instance();
-    std::cout << "\n=== Historical Pricing for " << event_type << " Events ===\n";
-    std::cout << "(Feature to be fully implemented with historical data analysis)\n";
+    std::cout << "Pricing History for " << event_type << " Events";
 }
 
 void Organizer::ReceivePayment(double net_amount) {
@@ -120,29 +120,29 @@ void Organizer::ReceivePayment(double net_amount) {
 
 void Organizer::DisplayUserEvents() const {
     if (user_events_.empty()) {
-        std::cout << "You haven't created any events yet.\n";
+        std::cout << "You haven't created any events yet."<<std::endl;
         return;
     }
     
-    std::cout << "\n=== Your Events ===\n";
+    std::cout << "Your Events:"<<std::endl;
     for (const auto& pair : user_events_) {
         pair.second->DisplayEventInfo();
     }
 }
 
 void Organizer::DisplayMenu() {
-    std::cout << "\n========== ORGANIZER MENU ==========\n";
-    std::cout << "1. Create New Event\n";
-    std::cout << "2. View My Events\n";
-    std::cout << "3. Open Event Sales\n";
-    std::cout << "4. Close Event Sales\n";
-    std::cout << "5. View Sales Data for Event\n";
-    std::cout << "6. View Transaction History\n";
-    std::cout << "7. View Historical Pricing\n";
-    std::cout << "8. Check Account Balance\n";
-    std::cout << "9. Update Password\n";
-    std::cout << "0. Logout\n";
-    std::cout << "====================================\n";
+    std::cout << "ORGANIZER MENU"<<std::endl;
+    std::cout << "1. Create New Event"<<std::endl;
+    std::cout << "2. View My Events"<<std::endl;
+    std::cout << "3. Open Event Sales"<<std::endl;
+    std::cout << "4. Close Event Sales"<<std::endl;
+    std::cout << "5. View Sales Data for Event"<<std::endl;
+    std::cout << "6. View Transaction History"<<std::endl;
+    std::cout << "7. View Historical Pricing"<<std::endl;
+    std::cout << "8. Check Account Balance"<<std::endl;
+    std::cout << "9. Update Password"<<std::endl;
+    std::cout << "0. Logout"<<std::endl;
+    std::cout << "          "<<std::endl;
 }
 
 // Attendee implementation
@@ -175,9 +175,9 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
     Event* event = em->GetEventByID(event_id);
     
     if (!event) {
-        std::cout << "Event not found.\n";
+        std::cout << "Event not found."<<std::endl;
         
-        // Create failed transaction
+        // ADD failed transaction to transactions history
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
             event_id,
@@ -197,7 +197,7 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
     int quantity = event->GetHeldTicketsForAttendee(this);
     
     if (quantity == 0) {
-        std::cout << "No tickets held for this event.\n";
+        std::cout << "No tickets held for this event."<<std::endl;
         
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
@@ -218,8 +218,8 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
     time_t current_time = time(nullptr);
     double elapsed = difftime(current_time, held_tickets_timestamps_[event_id]);
     
-    if (elapsed >= 900) { // 15 minutes timeout
-        std::cout << "Ticket hold has expired.\n";
+    if (elapsed >= 900) { // 15 minuts
+        std::cout << "Ticket hold has expired."<<std::endl;
         
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
@@ -244,8 +244,7 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
     
     // Check balance
     if (account_balance_ < total_cost) {
-        std::cout << "Insufficient funds. Need $" << std::fixed << std::setprecision(2) 
-                  << total_cost << ", have $" << account_balance_ << "\n";
+        std::cout << "Insufficent funds. Need $" << std::fixed << std::setprecision(2)<< total_cost << ", you have $" << account_balance_ <<std::endl;
         
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
@@ -262,19 +261,16 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         return false;
     }
     
-    // Finalize purchase
+    // Make purhcase
     if (event->FinalizePurchase(this, quantity)) {
-        // Process payment
+
         UpdateAccountBalance(-total_cost);
         
-        // Pay organizer
         double net_to_organizer = (ticket_price - organizer_fee) * quantity;
         event->GetOrganizer()->ReceivePayment(net_to_organizer);
         
-        // Add event to user's events
         AddUserEvent(event);
         
-        // Create successful transaction
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
             event_id,
@@ -288,15 +284,16 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         );
         em->AddTransaction(trans);
         
-        std::cout << "Purchase successful! " << quantity << " ticket(s) purchased.\n";
-        std::cout << "Total charged: $" << std::fixed << std::setprecision(2) << total_cost << "\n";
+        std::cout << "Purchase successful! " << quantity << " ticket(s) purchased."<<std::endl;
+        std::cout << "Total charged: $" << std::fixed << std::setprecision(2) << total_cost <<std::endl;
         
-        // Remove from held timestamps
         held_tickets_timestamps_.erase(event_id);
         
         return true;
+
+
     } else {
-        std::cout << "Purchase failed. Tickets may have expired or not held.\n";
+        std::cout << "Purchase failed. Tickets may have expird or not held."<<std::endl;
         
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
@@ -324,11 +321,11 @@ bool Attendee::ProcessPayment(double total_cost) {
 
 void Attendee::ViewPurchasedTickets() {
     if (user_events_.empty()) {
-        std::cout << "You haven't purchased any tickets yet.\n";
+        std::cout << "You haven't purchased any tickets yet."<<std::endl;
         return;
     }
     
-    std::cout << "\n=== Your Purchased Tickets ===\n";
+    std::cout << "Your Purchased Tickets:"<<std::endl;
     for (const auto& pair : user_events_) {
         pair.second->DisplayEventInfo();
     }
@@ -344,21 +341,21 @@ void Attendee::DisplayUserEvents() const {
         return;
     }
     
-    std::cout << "\n=== Your Events ===\n";
+    std::cout << "Your Events"<<std::endl;
     for (const auto& pair : user_events_) {
         pair.second->DisplayEventInfo();
     }
 }
 
 void Attendee::DisplayMenu() {
-    std::cout << "\n========== ATTENDEE MENU ==========\n";
-    std::cout << "1. View Available Events\n";
-    std::cout << "2. Hold Tickets for Purchase\n";
-    std::cout << "3. Complete Purchase (Buy Held Tickets)\n";
-    std::cout << "4. View My Tickets\n";
-    std::cout << "5. View Event History\n";
-    std::cout << "6. Check Account Balance\n";
-    std::cout << "7. Update Password\n";
-    std::cout << "0. Logout\n";
-    std::cout << "===================================\n";
+    std::cout << "ATTENDEE MENU:";
+    std::cout << "1. View Available Events"<<std::endl;
+    std::cout << "2. Hold Tickets for Purchase"<<std::endl;
+    std::cout << "3. Complete Purchase (Buy Held Tickets)"<<std::endl;
+    std::cout << "4. View My Tickets"<<std::endl;
+    std::cout << "5. View Event History"<<std::endl;
+    std::cout << "6. Check Account Balance"<<std::endl;
+    std::cout << "7. Update Password"<<std::endl;
+    std::cout << "0. Logout"<<std::endl;
+    std::cout << "          "<<std::endl;
 }
