@@ -86,7 +86,7 @@ User* EventManager::LoginUser(std::string user_ID, std::string password) {
         return nullptr;
     }
     
-    if (it->second->GetPassword() != password) {
+    if (it->second->get_password() != password) {
         std::cout << "Incorrect password.\n";
         return nullptr;
     }
@@ -115,7 +115,7 @@ void EventManager::DisplayAvailableEvents() {
     std::cout << "\n=== Available Events ===\n";
     for (const auto& pair : events_) {
         Event* event = pair.second;
-        if (event->IsSalesOpen() && event->GetAvailableInventory() > 0) {
+        if (event->IsSalesOpen() && event->get_available_inventory() > 0) {
             event->DisplayEventInfo();
             found = true;
         }
@@ -201,18 +201,18 @@ void EventManager::LogTransactionToCSV(Transaction* trans) {
     std::ofstream outfile("transactions.csv", std::ios::app);
     
     if (outfile.is_open()) {
-        outfile << trans->GetTransactionID() << ","
-                << trans->GetEventID() << ","
-                << trans->GetAttendeeID() << ","
-                << trans->GetOrganizerID() << ","
-                << trans->GetQuantity() << ","
-                << trans->GetTicketPrice() << ","
-                << trans->GetAttendeeFee() << ","
-                << trans->GetOrganizerFee() << ","
-                << trans->GetTotalCharged() << ","
-                << trans->GetNetToOrganizer() << ","
-                << trans->GetStatus() << ","
-                << trans->GetTimestamp() << "\n";
+        outfile << trans->get_transaction_id() << ","
+                << trans->get_event_id() << ","
+                << trans->get_attendee_id() << ","
+                << trans->get_organizer_id() << ","
+                << trans->get_quantity() << ","
+                << trans->get_ticket_price() << ","
+                << trans->get_attendee_fee() << ","
+                << trans->get_organizer_fee() << ","
+                << trans->get_total_charged() << ","
+                << trans->get_net_to_organizer() << ","
+                << trans->get_status() << ","
+                << trans->get_timestamp() <<std::endl;
         outfile.close();
     }
 }
@@ -221,7 +221,7 @@ std::vector<Transaction*> EventManager::GetOrganizerTransactions(std::string org
     std::vector<Transaction*> result;
     
     for (Transaction* trans : transaction_history_) {
-        if (trans->GetOrganizerID() == organizer_id) {
+        if (trans->get_organizer_id() == organizer_id) {
             result.push_back(trans);
         }
     }
@@ -291,7 +291,7 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
         
         // Find organizer
         auto it = users_.find(organizer_id);
-        if (it != users_.end() && it->second->GetRole() == "Organizer") {
+        if (it != users_.end() && it->second->get_role() == "Organizer") {
             Organizer* org = dynamic_cast<Organizer*>(it->second);
             if (org) {
                 double price = std::stod(price_str);
@@ -306,12 +306,11 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
     std::cout << "Loaded events from " << filename << "\n";
 }
 
-// Helper methods
-void EventManager::ClearScreen() {
-    // Simple clear screen - works on most terminals
+// Helper Clear terminal ouptut
+void EventManager::ClearTerminal() {
     std::cout << "\n\n\n\n\n";
 }
-
+//Press enter to move onto next step
 void EventManager::WaitForEnter() {
     std::cout << "\nPress Enter to continue...";
     std::cin.ignore();
@@ -322,20 +321,20 @@ void EventManager::WaitForEnter() {
 void EventManager::RunMainMenu() {
     bool running = true;
     
-    std::cout << "===========================================\n";
-    std::cout << "  Welcome to EventPass Ticket Manager!\n";
-    std::cout << "===========================================\n\n";
+    std::cout << "    "<<std::endl;
+    std::cout << "  Welcome to EventPass Ticket Manager!"<<std::endl;
+    std::cout << "\n"<<std::endl;
     
     while (running) {
-        std::cout << "\n========== MAIN MENU ==========\n";
-        std::cout << "1. Login as Organizer\n";
-        std::cout << "2. Login as Attendee\n";
-        std::cout << "3. Create Organizer Account\n";
-        std::cout << "4. Create Attendee Account\n";
-        std::cout << "5. View All Events\n";
-        std::cout << "0. Exit\n";
-        std::cout << "===============================\n";
-        std::cout << "Enter choice: ";
+        std::cout << "\nMAIN MENU"<<std::endl;
+        std::cout << "1. Login as Organizer"<<std::endl;
+        std::cout << "2. Login as Attendee"<<std::endl;
+        std::cout << "3. Create Organizer Account"<<std::endl;
+        std::cout << "4. Create Attendee Account"<<std::endl;
+        std::cout << "5. View All Events"<<std::endl;
+        std::cout << "0. Exit"<<std::endl;
+        std::cout << "       "<<std::endl;
+        std::cout << "Enter choice: "<<std::endl;
         
         int choice;
         std::cin >> choice;
@@ -343,7 +342,7 @@ void EventManager::RunMainMenu() {
         
         if (choice == 0) {
             running = false;
-            std::cout << "\nThank you for using EventPass! Goodbye.\n";
+            std::cout << "\nThank you for using EventPass! Goodbye."<<std::endl;
             break;
         }
         
@@ -358,10 +357,10 @@ void EventManager::RunMainMenu() {
             User* user = LoginUser(user_id, password);
             
             if (user) {
-                if (user->GetRole() == "Organizer") {
+                if (user->get_role() == "Organizer") {
                     Organizer* org = dynamic_cast<Organizer*>(user);
                     if (org) RunOrganizerMenu(org);
-                } else if (user->GetRole() == "Attendee") {
+                } else if (user->get_role() == "Attendee") {
                     Attendee* att = dynamic_cast<Attendee*>(user);
                     if (att) RunAttendeeMenu(att);
                 }
@@ -385,7 +384,6 @@ void EventManager::RunMainMenu() {
             
             AddUser(user_id, password, role, balance);
             
-            // Auto-login
             User* user = LoginUser(user_id, password);
             if (user) {
                 if (role == "Organizer") {
@@ -400,7 +398,7 @@ void EventManager::RunMainMenu() {
             DisplayAllEvents();
             WaitForEnter();
         } else {
-            std::cout << "Invalid choice. Please try again.\n";
+            std::cout << "Invalid choice. Please try again."<<std::endl;
         }
     }
 }
@@ -422,16 +420,16 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 double price;
                 int inventory;
                 
-                std::cout << "\nEvent Types: Music, Sports, Theatre, Convention, Workshop\n";
+                std::cout << "\nEvent Types: Music, Sports, Theatre, Convention, Workshop"<<std::endl;
                 std::cout << "Enter event type: ";
                 std::getline(std::cin, type);
                 
-                std::cout << "\nSubtypes:\n";
-                std::cout << "Music: Pop, Rock, Jazz\n";
-                std::cout << "Sports: Baseball, Football, Basketball\n";
-                std::cout << "Theatre: Comedy, Drama, Musical\n";
-                std::cout << "Convention: Comics, Coins, Technology\n";
-                std::cout << "Workshop: Cars, Airplanes, Photography\n";
+                std::cout << "\nSubtypes:"<<std::endl;
+                std::cout << "Music: Pop, Rock, Jazz"<<std::endl;
+                std::cout << "Sports: Baseball, Football, Basketball"<<std::endl;
+                std::cout << "Theatre: Comedy, Drama, Musical"<<std::endl;
+                std::cout << "Convention: Comics, Coins, Technology"<<std::endl;
+                std::cout << "Workshop: Cars, Airplanes, Photography"<<std::endl;
                 std::cout << "Enter subtype: ";
                 std::getline(std::cin, subtype);
                 
@@ -449,11 +447,11 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 WaitForEnter();
                 break;
             }
-            case 2: // View my events
+            case 2: 
                 org->DisplayUserEvents();
                 WaitForEnter();
                 break;
-            case 3: { // Open event sales
+            case 3: { 
                 int event_id;
                 std::cout << "Enter Event ID: ";
                 std::cin >> event_id;
@@ -462,7 +460,7 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 WaitForEnter();
                 break;
             }
-            case 4: { // Close event sales
+            case 4: {
                 int event_id;
                 std::cout << "Enter Event ID: ";
                 std::cin >> event_id;
@@ -471,7 +469,7 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 WaitForEnter();
                 break;
             }
-            case 5: { // View sales data
+            case 5: { 
                 int event_id;
                 std::cout << "Enter Event ID: ";
                 std::cin >> event_id;
@@ -480,11 +478,11 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 WaitForEnter();
                 break;
             }
-            case 6: // View transaction history
+            case 6: 
                 org->ViewTransactionHistory();
                 WaitForEnter();
                 break;
-            case 7: { // View historical pricing
+            case 7: { 
                 std::string type;
                 std::cout << "Enter event type: ";
                 std::getline(std::cin, type);
@@ -492,26 +490,26 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
                 WaitForEnter();
                 break;
             }
-            case 8: // Check balance
+            case 8:
                 std::cout << "Account Balance: $" << std::fixed << std::setprecision(2) 
-                          << org->GetAccountBalance() << "\n";
+                          << org->get_account_balance() <<std::endl;
                 WaitForEnter();
                 break;
             case 9: { // Update password
                 std::string new_password;
                 std::cout << "Enter new password: ";
                 std::getline(std::cin, new_password);
-                org->SetPassword(new_password);
-                std::cout << "Password updated successfully.\n";
+                org->set_password(new_password);
+                std::cout << "Password updated successfully."<<std::endl;
                 WaitForEnter();
                 break;
             }
-            case 0: // Logout
+            case 0: 
                 logged_in = false;
-                std::cout << "Logging out...\n";
+                std::cout << "Logging out..."<<std::endl;
                 break;
             default:
-                std::cout << "Invalid choice. Please try again.\n";
+                std::cout << "Invalid choice. Please try again."<<std::endl;
                 WaitForEnter();
         }
     }
@@ -529,11 +527,11 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
         std::cin.ignore();
         
         switch (choice) {
-            case 1: // View available events
+            case 1: 
                 DisplayAvailableEvents();
                 WaitForEnter();
                 break;
-            case 2: { // Hold tickets
+            case 2: { 
                 int event_id, quantity;
                 std::cout << "Enter Event ID: ";
                 std::cin >> event_id;
@@ -545,7 +543,7 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
                 WaitForEnter();
                 break;
             }
-            case 3: { // Purchase held tickets
+            case 3: { 
                 int event_id;
                 std::cout << "Enter Event ID: ";
                 std::cin >> event_id;
@@ -559,30 +557,30 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
                 att->ViewPurchasedTickets();
                 WaitForEnter();
                 break;
-            case 5: // View event history
+            case 5: 
                 att->ViewEventHistory();
                 WaitForEnter();
                 break;
-            case 6: // Check balance
+            case 6: 
                 std::cout << "Account Balance: $" << std::fixed << std::setprecision(2) 
-                          << att->GetAccountBalance() << "\n";
+                          << att->get_account_balance() <<std::endl;
                 WaitForEnter();
                 break;
             case 7: { // Update password
                 std::string new_password;
                 std::cout << "Enter new password: ";
                 std::getline(std::cin, new_password);
-                att->SetPassword(new_password);
-                std::cout << "Password updated successfully.\n";
+                att->set_password(new_password);
+                std::cout << "Password updated successfully."<<std::endl;
                 WaitForEnter();
                 break;
             }
             case 0: // Logout
                 logged_in = false;
-                std::cout << "Logging out...\n";
+                std::cout << "Logging out..."<<std::endl;
                 break;
             default:
-                std::cout << "Invalid choice. Please try again.\n";
+                std::cout << "Invalid choice. Please try again."<<std::endl;
                 WaitForEnter();
         }
     }

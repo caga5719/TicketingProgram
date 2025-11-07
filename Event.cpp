@@ -8,104 +8,99 @@
 #include "Event.h"
 
 
-    Event::Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer): event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), organizer_(organizer){
-            UpdateStatus();
-    };
+Event::Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer): event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), organizer_(organizer){
+        UpdateStatus();
+};
 
-    Event::~Event() {};
+Event::~Event() {};
+
+void Event::UpdateStatus(){
+    if(available_inventory_ == 0){
+        status_ = "SoldOut";
+    // if avaialable + held inventory is less than 10% of starting inventory
+    } else if (available_inventory_ + held_inventory_ <= total_inventory_ * .1 ){
+        status_ = "Limited";
+    } else if (held_inventory_ > 0) {
+        status_ = "Held";
+    } else {
+        status_ = "Available";
+    }
+};
+
+void Event::DisplayEventInfo() const {
+    //std::cout<<"Organzier: "<<Organizer->get_user_ID<<", ";
+    std::cout<<"Event ID: "<<event_id_<<", ";
+    std::cout<<"Type: "<<type_<<", ";
+    std::cout<<"Sub Type: "<<subtype_<<", ";
+    std::cout << std::fixed << std::setprecision(2);
+    std::cout<<"Ticket Price: "<<ticket_price_<<", ";
+    std::cout<<"Ticket Tier: "<<ticket_tier_<<", ";
+    std::cout<<"Status: "<<status_<<", ";
+    std::cout<<"Total Inventory: "<<total_inventory_<<", ";
+    std::cout<<"Available Inventory: "<<available_inventory_<<", ";
+    std::cout<<"Held Inventory: "<<held_inventory_<<", ";
+    std::cout<<"Sold Inventory: "<<sold_inventory_<<", ";
+    std::cout<<"Are Sales Open: "<<std::boolalpha<<sales_open_;
+};
+
+std::map<std::string, double> Event::get_sales_data() const {
+    std::map<std::string, double> data;
+
+    data["total_sold"] = sold_inventory_;
+    data["revenue"] = sold_inventory_ * ticket_price_;
+    data["available"] = available_inventory_;
+    data["held"] = held_inventory_;
+
+    return data;
+};
+
+
+//Should complete after basic functionality is completed
+
+/*int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
     
-    void Event::UpdateStatus(){
-        if(available_inventory_ == 0){
-            status_ = "SoldOut";
-        // if avaialable + held inventory is less than 10% of starting inventory
-        } else if (available_inventory_ + held_inventory_ <= total_inventory_ * .1 ){
-            status_ = "Limited";
-        } else if (held_inventory_ > 0) {
-            status_ = "Held";
-        } else {
-            status_ = "Available";
-        }
-    };
+};*/
 
-    void Event::DisplayEventInfo() const {
-        //std::cout<<"Organzier: "<<Organizer->get_user_ID<<", ";
-        std::cout<<"Event ID: "<<event_id_<<", ";
-        std::cout<<"Type: "<<type_<<", ";
-        std::cout<<"Sub Type: "<<subtype_<<", ";
-        std::cout << std::fixed << std::setprecision(2);
-        std::cout<<"Ticket Price: "<<ticket_price_<<", ";
-        std::cout<<"Ticket Tier: "<<ticket_tier_<<", ";
-        std::cout<<"Status: "<<status_<<", ";
-        std::cout<<"Total Inventory: "<<total_inventory_<<", ";
-        std::cout<<"Available Inventory: "<<available_inventory_<<", ";
-        std::cout<<"Held Inventory: "<<held_inventory_<<", ";
-        std::cout<<"Sold Inventory: "<<sold_inventory_<<", ";
-        std::cout<<"Are Sales Open: "<<std::boolalpha<<sales_open_;
-    };
-
-    std::map<std::string, double> Event::get_sales_data() const {
-        std::map<std::string, double> data;
-
-        data["total_sold"] = sold_inventory_;
-        data["revenue"] = sold_inventory_ * ticket_price_;
-        data["available"] = available_inventory_;
-        data["held"] = held_inventory_;
-
-        return data;
-    };
+/*bool HoldTickets(Attendee* attendee, int quantity){
     
 
-    //Should complete after basic functionality is completed
+    return false;
+};
 
-    /*int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
-        
-    };*/
+/*bool ReleaseExpiredHolds();
+bool FinalizePurchase(Attendee* attendee, int quantity);
 
-    /*bool HoldTickets(Attendee* attendee, int quantity){
-        
+*/
 
-        return false;
-    };
-    
-    /*bool ReleaseExpiredHolds();
-    bool FinalizePurchase(Attendee* attendee, int quantity);
-    
-    */
-
-    Music::Music(int event_id, std::string subtype, double ticket_price,
-             std::string ticket_tier, int starting_inventory, Organizer* organizer)
-    : Event(event_id, "Music", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
+Music::Music(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
+: Event(event_id, "Music", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Music::~Music() {}
 
 // Sports
-Sports::Sports(int event_id, std::string subtype, double ticket_price,
-               std::string ticket_tier, int starting_inventory, Organizer* organizer)
+Sports::Sports(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Event(event_id, "Sports", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Sports::~Sports() {}
 
 // Theatre
-Theatre::Theatre(int event_id, std::string subtype, double ticket_price,
-                 std::string ticket_tier, int starting_inventory, Organizer* organizer)
+Theatre::Theatre(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Event(event_id, "Theatre", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Theatre::~Theatre() {}
 
 // Convention
-Convention::Convention(int event_id, std::string subtype, double ticket_price,
-                       std::string ticket_tier, int starting_inventory, Organizer* organizer)
+Convention::Convention(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Event(event_id, "Convention", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Convention::~Convention() {}
 
 // Workshop
-Workshop::Workshop(int event_id, std::string subtype, double ticket_price,
-                   std::string ticket_tier, int starting_inventory, Organizer* organizer)
+Workshop::Workshop(int event_id, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Event(event_id, "Workshop", subtype, ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
@@ -114,110 +109,95 @@ Workshop::~Workshop() {}
 // SpecificEventType 
 
 // Music subtypes
-Pop::Pop(int event_id, double ticket_price, std::string ticket_tier,
-         int starting_inventory, Organizer* organizer)
+Pop::Pop(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Music(event_id, "Pop", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Pop::~Pop() {}
 
-Rock::Rock(int event_id, double ticket_price, std::string ticket_tier,
-           int starting_inventory, Organizer* organizer)
+Rock::Rock(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Music(event_id, "Rock", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Rock::~Rock() {}
 
-Jazz::Jazz(int event_id, double ticket_price, std::string ticket_tier,
-           int starting_inventory, Organizer* organizer)
+Jazz::Jazz(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Music(event_id, "Jazz", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Jazz::~Jazz() {}
 
 //Sports subtypes
-Baseball::Baseball(int event_id, double ticket_price, std::string ticket_tier,
-                   int starting_inventory, Organizer* organizer)
+Baseball::Baseball(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Sports(event_id, "Baseball", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Baseball::~Baseball() {}
 
-Football::Football(int event_id, double ticket_price, std::string ticket_tier,
-                   int starting_inventory, Organizer* organizer)
+Football::Football(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Sports(event_id, "Football", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Football::~Football() {}
 
-Basketball::Basketball(int event_id, double ticket_price, std::string ticket_tier,
-                       int starting_inventory, Organizer* organizer)
+Basketball::Basketball(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Sports(event_id, "Basketball", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Basketball::~Basketball() {}
 
 // Theatre
-Comedy::Comedy(int event_id, double ticket_price, std::string ticket_tier,
-               int starting_inventory, Organizer* organizer)
+Comedy::Comedy(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Theatre(event_id, "Comedy", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Comedy::~Comedy() {}
 
-Drama::Drama(int event_id, double ticket_price, std::string ticket_tier,
-             int starting_inventory, Organizer* organizer)
+Drama::Drama(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Theatre(event_id, "Drama", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Drama::~Drama() {}
 
-Musical::Musical(int event_id, double ticket_price, std::string ticket_tier,
-                 int starting_inventory, Organizer* organizer)
+Musical::Musical(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Theatre(event_id, "Musical", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Musical::~Musical() {}
 
 //convention subtypes
-Comics::Comics(int event_id, double ticket_price, std::string ticket_tier,
-               int starting_inventory, Organizer* organizer)
+Comics::Comics(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Convention(event_id, "Comics", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Comics::~Comics() {}
 
-Coins::Coins(int event_id, double ticket_price, std::string ticket_tier,
-             int starting_inventory, Organizer* organizer)
+Coins::Coins(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Convention(event_id, "Coins", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Coins::~Coins() {}
 
-Technology::Technology(int event_id, double ticket_price, std::string ticket_tier,
-                       int starting_inventory, Organizer* organizer)
+Technology::Technology(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Convention(event_id, "Technology", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Technology::~Technology() {}
 
 // Workshop subtypes
-Cars::Cars(int event_id, double ticket_price, std::string ticket_tier,
-           int starting_inventory, Organizer* organizer)
+Cars::Cars(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Workshop(event_id, "Cars", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Cars::~Cars() {}
 
-Airplanes::Airplanes(int event_id, double ticket_price, std::string ticket_tier,
-                     int starting_inventory, Organizer* organizer)
+Airplanes::Airplanes(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Workshop(event_id, "Airplanes", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 
 Airplanes::~Airplanes() {}
 
-Photography::Photography(int event_id, double ticket_price, std::string ticket_tier,
-                         int starting_inventory, Organizer* organizer)
+Photography::Photography(int event_id, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer)
     : Workshop(event_id, "Photography", ticket_price, ticket_tier, starting_inventory, organizer) {
 }
 

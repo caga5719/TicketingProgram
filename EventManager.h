@@ -51,7 +51,7 @@ class EventManager {
 
         void AddTransaction(Transaction* trans);	
         void LogTransactionToCSV(Transaction* trans);
-        std::vector<Transaction*> GetTransactionHistory() const { return transaction_history_; }
+        std::vector<Transaction*> get_transaction_history() const { return transaction_history_; }
         std::vector<Transaction*> GetOrganizerTransactions(std::string organizer_id);
 
         void LoadUsersFromCSV(std::string filename);	
