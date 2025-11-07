@@ -1,7 +1,0 @@
-event_id,event_type,specific_event,base_price,inventory,status,tier
-104,Conference,Tech Summit,100.00,2000,Available,Economy
-102,Sports,Basketball Game,75.00,10000,Available,Economy
-101,Music,Rock Concert,50.00,5000,Limited,Standard
-101,Music,Rock Concert,50.00,5000,Limited,VIP
-103,Theater,Romeo and Juliet,40.00,800,Limited,Standard
-105,Workshop,Painting Workshop,30.00,50,Limited,Standard

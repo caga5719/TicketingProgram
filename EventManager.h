@@ -6,9 +6,13 @@
 #include <string>
 #include <iostream>
 
-#include "Event.h"
-#include "User.h"
-#include "Transaction.h"
+//using forward declarations to avoid circular references
+class Transaction;
+class Event;
+class User;
+class Organizer;
+class Attendee;
+
 
 class EventManager {
     private:

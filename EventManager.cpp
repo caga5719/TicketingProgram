@@ -1,4 +1,8 @@
 #include "EventManager.h"
+#include "User.h"
+#include "Event.h"
+#include "Transaction.h"
+
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -254,7 +258,7 @@ void EventManager::LoadUsersFromCSV(std::string filename) {
     }
     
     infile.close();
-    std::cout << "Loaded users from " << filename << "\n";
+    std::cout << "Loaded users from " << filename <<std::endl;
 }
 
 void EventManager::LoadEventsFromCSV(std::string filename) {
@@ -303,7 +307,6 @@ void EventManager::ClearTerminal() {
 
 void EventManager::WaitForEnter() {
     std::cout << "\nPress Enter to continue...";
-    std::cin.ignore();
     std::cin.get();
 }
 

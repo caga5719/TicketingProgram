@@ -5,7 +5,7 @@
 #include <map>
 #include <ctime>
 
-#include "Event.h"
+class Event;
 
 class User {
 public:

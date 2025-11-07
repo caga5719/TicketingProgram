@@ -1,0 +1,9 @@
+event_id,type,subtype,ticket_price,ticket_tier,inventory,organizer_id
+1,Music,Pop,50.00,Standard,100,org1
+2,Sports,Football,75.00,VIP,50,org1
+3,Theatre,Comedy,30.00,Economy,200,org2
+4,Music,Rock,60.00,Standard,150,org2
+5,Convention,Comics,25.00,Standard,300,org3
+6,Sports,Baseball,45.00,Standard,80,org3
+7,Workshop,Cars,40.00,VIP,30,john_doe
+8,Music,Jazz,55.00,VIP,75,john_doe

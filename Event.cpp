@@ -6,9 +6,11 @@
 
 #include "User.h"
 #include "Event.h"
+#include "Transaction.h"
 
 
-Event::Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer): event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), organizer_(organizer){
+Event::Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer): 
+event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), available_inventory_(starting_inventory), held_inventory_(0),sold_inventory_(0),sales_open_(false), organizer_(organizer){
         UpdateStatus();
 };
 
@@ -29,7 +31,7 @@ void Event::UpdateStatus(){
 
 void Event::DisplayEventInfo() const {
     //std::cout<<"Organzier: "<<Organizer->get_user_ID<<", ";
-    std::cout<<"Event ID: "<<event_id_<<", ";
+    std::cout<<"\nEvent ID: "<<event_id_<<", ";
     std::cout<<"Type: "<<type_<<", ";
     std::cout<<"Sub Type: "<<subtype_<<", ";
     std::cout << std::fixed << std::setprecision(2);

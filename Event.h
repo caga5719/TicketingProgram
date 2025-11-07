@@ -4,8 +4,10 @@
 #include <string>
 #include <map>
 
-#include "Transaction.h"
-#include "User.h"
+
+//using forward declarations to avoid circular references
+class User;
+struct HeldTicket;
 
 class Event {
 public:

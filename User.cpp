@@ -4,11 +4,10 @@
 #include <iostream>
 
 #include "User.h"
-
-
-#include "User.h"
 #include "Event.h"
 #include "EventManager.h"
+#include "Transaction.h"
+
 #include <iostream>
 #include <iomanip>
 

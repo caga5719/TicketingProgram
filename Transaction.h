@@ -4,7 +4,8 @@
 #include <string>
 #include <ctime>
 
-#include "User.h"
+//Using forward declaration to avoid circular references
+class Attendee;
 
 struct HeldTicket {
     int quantity_;
