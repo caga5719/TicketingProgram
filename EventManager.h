@@ -33,7 +33,6 @@ class EventManager {
     public:
         static EventManager* Instance();
 
-        //Inorder to prevent copying or assigning a value to the singleton
         EventManager(const EventManager&) = delete;
         EventManager& operator=(const EventManager&) = delete;
 
