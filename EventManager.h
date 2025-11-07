@@ -29,9 +29,12 @@ class EventManager {
         std::vector<Transaction*> transaction_history_;
 
         User* current_logged_in_user_;
+        
+        time_t last_hold_check_time_;
 
         void ClearTerminal();
         void WaitForEnter();
+        void AutoCheckExpiredHolds();
 
 
     public:

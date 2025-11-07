@@ -5,6 +5,7 @@
 #include <map>
 #include <ctime>
 
+//using forward declarations to avoid circular references
 class Event;
 
 class User {

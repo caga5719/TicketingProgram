@@ -27,6 +27,7 @@ void Transaction::DisplayTransaction() const {
     std::cout << "Attendee Fee: $" << attendee_fee_ << " per ticket"<<std::endl;
     std::cout << "Total Charged to Attendee: $" << total_charged_<< std::endl;
     std::cout << "Net to Organizer: $" << net_to_organizer_ << std::endl;
+    std::cout << "Status: " << status_ << std::endl;
     std::cout << "                   "<<std::endl;
     
     // Display timestamp

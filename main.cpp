@@ -2,11 +2,9 @@
 #include <iostream>
 
 int main() {
-    // Get EventManager singleton instance
-    // This automatically loads CSV data in the constructor
+    //starts event manager instance
     EventManager* em = EventManager::Instance();
-    
-    // Run the main menu
+
     em->RunMainMenu();
     
     return 0;

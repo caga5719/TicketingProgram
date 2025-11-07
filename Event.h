@@ -61,7 +61,7 @@ protected:
     bool sales_open_;
     Organizer* organizer_;
     std::map<Attendee*, HeldTicket> held_tickets_map_;
-    static const int HOLD_TIMEOUT_SECONDS_ = 900; 
+    static const int HOLD_TIMEOUT_SECONDS_ = 15; 
 };
 
 

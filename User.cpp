@@ -156,6 +156,8 @@ bool Attendee::HoldTickets(int event_id, int quantity) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
     
+    em->CheckAndReleaseExpiredHolds();
+
     if (!event) {
         std::cout << "Event not found.\n";
         return false;
@@ -172,11 +174,12 @@ bool Attendee::HoldTickets(int event_id, int quantity) {
 bool Attendee::PurchaseHeldTickets(int event_id) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
+
+    em->CheckAndReleaseExpiredHolds();
     
     if (!event) {
         std::cout << "Event not found."<<std::endl;
         
-        // ADD failed transaction to transactions history
         Transaction* trans = new Transaction(
             em->RetrieveTransactionID(),
             event_id,
@@ -192,7 +195,6 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         return false;
     }
     
-    // Find held tickets quantity
     int quantity = event->GetHeldTicketsForAttendee(this);
     
     if (quantity == 0) {
@@ -213,7 +215,6 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         return false;
     }
     
-    // Check timeout
     time_t current_time = time(nullptr);
     double elapsed = difftime(current_time, held_tickets_timestamps_[event_id]);
     
@@ -234,14 +235,12 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         em->AddTransaction(trans);
         return false;
     }
-    
-    // Calculate costs
+
     double ticket_price = event->get_ticket_price();
     double attendee_fee = ticket_price * em->ATTENDEE_FEE;
     double organizer_fee = ticket_price * em->ORGANIZER_FEE;
     double total_cost = (ticket_price + attendee_fee) * quantity;
     
-    // Check balance
     if (account_balance_ < total_cost) {
         std::cout << "Insufficent funds. Need $" << std::fixed << std::setprecision(2)<< total_cost << ", you have $" << account_balance_ <<std::endl;
         
@@ -260,7 +259,6 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
         return false;
     }
     
-    // Make purhcase
     if (event->FinalizePurchase(this, quantity)) {
 
         UpdateAccountBalance(-total_cost);
@@ -331,7 +329,7 @@ void Attendee::ViewPurchasedTickets() {
 }
 
 void Attendee::ViewEventHistory() {
-    ViewPurchasedTickets(); // For simplicity, showing all purchased tickets
+    ViewPurchasedTickets(); 
 }
 
 void Attendee::DisplayUserEvents() const {
@@ -347,7 +345,7 @@ void Attendee::DisplayUserEvents() const {
 }
 
 void Attendee::DisplayMenu() {
-    std::cout << "ATTENDEE MENU:";
+    std::cout << "ATTENDEE MENU:"<<std::endl;
     std::cout << "1. View Available Events"<<std::endl;
     std::cout << "2. Hold Tickets for Purchase"<<std::endl;
     std::cout << "3. Complete Purchase (Buy Held Tickets)"<<std::endl;

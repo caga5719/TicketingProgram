@@ -90,7 +90,7 @@ User* EventManager::LoginUser(std::string user_ID, std::string password) {
     }
     
     current_logged_in_user_ = it->second;
-    std::cout << "Login successful! Welcome, " << user_ID <<std::endl;
+    std::cout << "\nLogin successful! Welcome, " << user_ID <<std::endl;
     return it->second;
 }
 
@@ -107,6 +107,8 @@ void EventManager::DisplayAllEvents() {
 }
 
 void EventManager::DisplayAvailableEvents() {
+    AutoCheckExpiredHolds();
+
     bool found = false;
     
     std::cout << "\nAvailable Events"<<std::endl;
@@ -231,6 +233,16 @@ void EventManager::CheckAndReleaseExpiredHolds() {
     }
 }
 
+void EventManager::AutoCheckExpiredHolds() {
+    time_t current_time = time(nullptr);
+    
+    //30 seconds to avoid too much checking
+    if (difftime(current_time, last_hold_check_time_) >= 30.0) {
+        CheckAndReleaseExpiredHolds();
+        last_hold_check_time_ = current_time;
+    }
+}
+
 // CSV operations
 void EventManager::LoadUsersFromCSV(std::string filename) {
     std::ifstream infile(filename);
@@ -270,7 +282,7 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
     }
     
     std::string line;
-    std::getline(infile, line); // Skip header
+    std::getline(infile, line);
     
     while (std::getline(infile, line)) {
         std::stringstream ss(line);
@@ -284,7 +296,6 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
         std::getline(ss, inventory_str, ',');
         std::getline(ss, organizer_id, ',');
         
-        // Find organizer
         auto it = users_.find(organizer_id);
         if (it != users_.end() && it->second->get_role() == "Organizer") {
             Organizer* org = dynamic_cast<Organizer*>(it->second);
@@ -318,6 +329,8 @@ void EventManager::RunMainMenu() {
     std::cout << "\n"<<std::endl;
     
     while (running) {
+        AutoCheckExpiredHolds();
+
         std::cout << "\nMAIN MENU"<<std::endl;
         std::cout << "1. Login as Organizer"<<std::endl;
         std::cout << "2. Login as Attendee"<<std::endl;
@@ -396,6 +409,8 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
     bool logged_in = true;
     
     while (logged_in) {
+        AutoCheckExpiredHolds();
+
         org->DisplayMenu();
         std::cout << "Enter choice: ";
         
@@ -508,6 +523,7 @@ void EventManager::RunAttendeeMenu(Attendee* att) {
     bool logged_in = true;
     
     while (logged_in) {
+        AutoCheckExpiredHolds();
         att->DisplayMenu();
         std::cout << "Enter choice: ";
         

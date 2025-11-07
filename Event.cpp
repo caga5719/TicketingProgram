@@ -10,7 +10,7 @@
 
 
 Event::Event(int event_id, std::string type, std::string subtype, double ticket_price, std::string ticket_tier, int starting_inventory, Organizer* organizer): 
-event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), available_inventory_(starting_inventory), held_inventory_(0),sold_inventory_(0),sales_open_(false), organizer_(organizer){
+event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price), ticket_tier_(ticket_tier), total_inventory_(starting_inventory), available_inventory_(starting_inventory), held_inventory_(0),sold_inventory_(0),sales_open_(true), organizer_(organizer){
         UpdateStatus();
 };
 
