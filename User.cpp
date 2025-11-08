@@ -12,31 +12,68 @@
 #include <iomanip>
 
 
-//User base class
+/**
+    Constructor for User base class.
+    Sets up a user with their credentials and starting balance.
+    @param user_ID Username for login.
+    @param password User's password.
+    @param role Either "Organizer" or "Attendee".
+    @param starting_balance How much money they start with.
+*/
 User::User(std::string user_ID, std::string password, std::string role, double starting_balance)
     : user_id_(user_ID), password_(password), role_(role), account_balance_(starting_balance) {
 }
 
+/**
+    This is the destructor for for User class.
+*/
 User::~User() {
 }
 
+/**
+    Updates the user's account balance by adding or subtracting money.
+    Use positive values to add money, negative to subtract.
+    @param amount How much to change the balance by.
+*/
 void User::UpdateAccountBalance(double amount) {
     account_balance_ += amount;
 }
 
+/**
+    Adds an event to the user's list of events.
+    For organizers, this is events they created. For attendees, events they bought tickets for.
+    @param event Pointer to the event to add.
+*/
 void User::AddUserEvent(Event* event) {
     user_events_[event->get_event_id()] = event;
 }
  
-
-//Organzier derived classs
+/**
+    Constructor for Organizer class.
+    @param user_ID Username for login.
+    @param password User's password.
+    @param starting_balance Starting account balance.
+*/
 Organizer::Organizer(std::string user_ID, std::string password, double starting_balance)
     : User(user_ID, password, "Organizer", starting_balance) {
 }
 
+
+/**
+    Destructor for Organizer class.
+*/
 Organizer::~Organizer() {
 }
 
+/**
+    Creates a new event using the EventManager's factory method.
+    The event gets added to this organizer's list of events.
+    @param type Main event category (Music, Sports, Theatre, etc.).
+    @param subtype Specific type (Pop, Baseball, Comedy, etc.).
+    @param price How much each ticket costs.
+    @param ticket_tier What tier (VIP, Standard, Economy).
+    @param inventory How many tickets to make available.
+*/
 void Organizer::CreateEvent(std::string type, std::string subtype, double price, std::string ticket_tier, int inventory) {
     EventManager* em = EventManager::Instance();
     Event* new_event = em->CreateEventFactory(type, subtype, price, ticket_tier, inventory, this);
@@ -47,6 +84,11 @@ void Organizer::CreateEvent(std::string type, std::string subtype, double price,
     }
 }
 
+/**
+    Opens ticket sales for one of the organizer's events.
+    Can't reopen a sold out event.
+    @param event_id Which event to open sales for.
+*/
 void Organizer::OpenEventSales(int event_id) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
@@ -63,6 +105,11 @@ void Organizer::OpenEventSales(int event_id) {
     }
 }
 
+
+/**
+    Closes ticket sales for one of the organizer's events.
+    @param event_id Which event to close sales for.
+*/
 void Organizer::CloseEventSales(int event_id) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
@@ -75,6 +122,10 @@ void Organizer::CloseEventSales(int event_id) {
     }
 }
 
+/**
+    Shows all transactions for events this organizer created.
+    Includes successful and failed transactions.
+*/
 void Organizer::ViewTransactionHistory() {
     EventManager* em = EventManager::Instance();
     std::vector<Transaction*> transactions = em->GetOrganizerTransactions(user_id_);
@@ -90,6 +141,11 @@ void Organizer::ViewTransactionHistory() {
     }
 }
 
+/**
+    Displays sales data for a specific event the organizer owns.
+    Shows total sold, revenue, and remaining tickets.
+    @param event_id Which event to view sales data for.
+*/
 void Organizer::ViewEventSalesData(int event_id) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
@@ -108,15 +164,29 @@ void Organizer::ViewEventSalesData(int event_id) {
     }
 }
 
+
+/**
+    Shows histarical pricing data for similar events.
+    Not fully implemented yet - just prints a message.
+    @param event_type Type event to look up pricing for.
+*/
 void Organizer::ViewHistoricalPricing(std::string event_type) {
     EventManager* em = EventManager::Instance();
     std::cout << "Pricing History for " << event_type << " Events";
 }
 
+/**
+    Adds money to the organizer's account balance.
+    Called when someone buys tickets to their event.
+    @param net_amount How much money to add (after platform fees).
+*/
 void Organizer::ReceivePayment(double net_amount) {
     UpdateAccountBalance(net_amount);
 }
 
+/**
+    Displays all events this organizer has created.
+*/
 void Organizer::DisplayUserEvents() const {
     if (user_events_.empty()) {
         std::cout << "You haven't created any events yet."<<std::endl;
@@ -129,6 +199,9 @@ void Organizer::DisplayUserEvents() const {
     }
 }
 
+/**
+    Shows the menu options for organizers.
+*/
 void Organizer::DisplayMenu() {
     std::cout << "ORGANIZER MENU"<<std::endl;
     std::cout << "1. Create New Event"<<std::endl;
@@ -144,14 +217,31 @@ void Organizer::DisplayMenu() {
     std::cout << "          "<<std::endl;
 }
 
-// Attendee implementation
+
+/**
+    Constructor for Attendee class.
+    @param user_ID Username for login.
+    @param password User's password.
+    @param starting_balance Starting account balance.
+*/
 Attendee::Attendee(std::string user_ID, std::string password, double starting_balance)
     : User(user_ID, password, "Attendee", starting_balance) {
 }
 
+/**
+    Destructor for Attendee class.
+*/
 Attendee::~Attendee() {
 }
 
+
+/**
+    Puts tickets on hold for 15 minutes so the attendee can buy them.
+    Checks for expired holds first, then tries to hold the tickets.
+    @param event_id Which event to hold tickets for.
+    @param quantity How many tickets to hold.
+    @return True if successfully held, false otherwise.
+*/
 bool Attendee::HoldTickets(int event_id, int quantity) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
@@ -171,6 +261,13 @@ bool Attendee::HoldTickets(int event_id, int quantity) {
     return false;
 }
 
+/**
+    Actually buys the tickets that are on hold.
+    Checks if hold is still valid, if attendee has enough money, then processes payment.
+    Creates a transaction record whether it succeeds or fails.
+    @param event_id Which event to purchase tickets for.
+    @return True if purchase successful, false otherwise.
+*/
 bool Attendee::PurchaseHeldTickets(int event_id) {
     EventManager* em = EventManager::Instance();
     Event* event = em->GetEventByID(event_id);
@@ -308,6 +405,11 @@ bool Attendee::PurchaseHeldTickets(int event_id) {
     }
 }
 
+/**
+    Checks if the attendee has enough money and deducts it from their balance.
+    @param total_cost How much money is needed.
+    @return True if they had enough, false otherwise.
+*/
 bool Attendee::ProcessPayment(double total_cost) {
     if (account_balance_ >= total_cost) {
         UpdateAccountBalance(-total_cost);
@@ -316,6 +418,9 @@ bool Attendee::ProcessPayment(double total_cost) {
     return false;
 }
 
+/**
+    Shows all the tickets the attendee has purchased.
+*/
 void Attendee::ViewPurchasedTickets() {
     if (user_events_.empty()) {
         std::cout << "You haven't purchased any tickets yet."<<std::endl;
@@ -328,10 +433,18 @@ void Attendee::ViewPurchasedTickets() {
     }
 }
 
+
+/**
+    Shows the history of events the attendee went to.
+    Currently just calls ViewPurchasedTickets.
+*/
 void Attendee::ViewEventHistory() {
     ViewPurchasedTickets(); 
 }
 
+/**
+    Displays all events this attendee has tickets for.
+*/
 void Attendee::DisplayUserEvents() const {
     if (user_events_.empty()) {
         std::cout << "You haven't purchased any tickets yet.\n";
@@ -344,6 +457,9 @@ void Attendee::DisplayUserEvents() const {
     }
 }
 
+/**
+    Shows the menu options for attendees.
+*/
 void Attendee::DisplayMenu() {
     std::cout << "ATTENDEE MENU:"<<std::endl;
     std::cout << "1. View Available Events"<<std::endl;

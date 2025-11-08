@@ -14,8 +14,15 @@ event_id_(event_id), type_(type), subtype_(subtype), ticket_price_(ticket_price)
         UpdateStatus();
 };
 
+/**
+    Destructor.
+*/
 Event::~Event() {};
 
+/**
+    Updates the event status based on current inventory levels.
+    Options are between Available, Limited, SoldOut, or Held depending on tickets left.
+*/
 void Event::UpdateStatus(){
     if(available_inventory_ == 0){
         status_ = "SoldOut";
@@ -29,6 +36,10 @@ void Event::UpdateStatus(){
     }
 };
 
+/**
+    Displays all the event info to the console.
+    Shows the type, pricing, inventory, and sales status.
+*/
 void Event::DisplayEventInfo() const {
     //std::cout<<"Organzier: "<<Organizer->get_user_ID<<", ";
     std::cout<<"\nEvent ID: "<<event_id_<<", ";
@@ -45,6 +56,10 @@ void Event::DisplayEventInfo() const {
     std::cout<<"Are Sales Open: "<<std::boolalpha<<sales_open_;
 };
 
+/**
+    Returns a map with sales statistics for this event.
+    @return Map with keys: "total_sold", "revenue", "available", "held".
+*/
 std::map<std::string, double> Event::get_sales_data() const {
     std::map<std::string, double> data;
 
@@ -56,7 +71,11 @@ std::map<std::string, double> Event::get_sales_data() const {
     return data;
 };
 
-
+/**
+    Checks how many tickets an attendee currently has on hold.
+    @param attendee Pointer to the attendee to check.
+    @return Number of tickets held by this attendee, or 0 if none.
+*/
 int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
     auto it = held_tickets_map_.find(attendee);
     if (it != held_tickets_map_.end()) {
@@ -66,6 +85,13 @@ int Event::GetHeldTicketsForAttendee(Attendee* attendee) const {
 }
 
 
+/**
+    Puts tickets on hold for an attendee for 15 minutes (10 seconds for easy testing but can be adjusted).
+    Moves tickets from available to held status and starts the timer.
+    @param attendee Pointer to the attendee holding the tickets.
+    @param quantity How many tickets to hold.
+    @return True if successful, false if not enough tickets or sales are closed.
+*/
 bool Event::HoldTickets(Attendee* attendee, int quantity) {
     if (!sales_open_) {
         std::cout << "Sales are closed for this event.\n";
@@ -90,6 +116,11 @@ bool Event::HoldTickets(Attendee* attendee, int quantity) {
     return true;
 }
 
+/**
+    Checks for expired holds and releases them back to available inventory.
+    Goes through all held tickets and frees up any that passed the 15 minute timeout.
+    @return True if any holds were released, false if none expired.
+*/
 bool Event::ReleaseExpiredHolds() {
     bool released_any = false;
     time_t current_time = time(nullptr);
@@ -121,6 +152,13 @@ bool Event::ReleaseExpiredHolds() {
     return released_any;
 }
 
+/**
+    Completes the purchase of held tickets and moves them to sold status.
+    Only works if the tickets are still held and haven't expired yet.
+    @param attendee Pointer to the attendee purchasing.
+    @param quantity Number of tickets to purchase (must match held amount).
+    @return True if purchase successful, false if hold expired or doesn't exist.
+*/
 bool Event::FinalizePurchase(Attendee* attendee, int quantity) {
     // Check if tickets are held by this attendee
     auto it = held_tickets_map_.find(attendee);

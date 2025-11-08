@@ -14,11 +14,18 @@ int EventManager::next_user_id_ = 1000;
 int EventManager::next_transaction_id_ = 1;
 int EventManager::next_event_id_ = 1;
 
+/**
+    Private constructor for EventManager singleton that loads users from CSV.
+*/
 EventManager::EventManager() : current_logged_in_user_(nullptr) {
     LoadUsersFromCSV("users.csv");
     LoadEventsFromCSV("event_history.csv");
 }
 
+
+/**
+    Destructor 
+*/
 EventManager::~EventManager() {
     for (auto& pair : users_) {
         delete pair.second;
@@ -33,7 +40,11 @@ EventManager::~EventManager() {
     }
 }
 
-
+/**
+    Gets the singleton instance of EventManager.
+    Creates it if it doesn't exist yet.
+    @return Pointer to the single EventManager instance.
+*/
 EventManager* EventManager::Instance() {
     if (instance_ == nullptr) {
         instance_ = new EventManager();
@@ -41,20 +52,38 @@ EventManager* EventManager::Instance() {
     return instance_;
 }
 
-
+/**
+    Returns the next available user ID and increments the counter.
+    @return Next unique user ID.
+*/
 int EventManager::RetrieveUserID() {
     return next_user_id_++;
 }
 
+/**
+    Returns the next available transaction ID and increments the counter.
+    @return Next unique transaction ID.
+*/
 int EventManager::RetrieveTransactionID() {
     return next_transaction_id_++;
 }
 
+/**
+    Returns the next available event ID and increments the counter.
+    @return Next unique event ID.
+*/
 int EventManager::RetrieveEventID() {
     return next_event_id_++;
 }
 
-
+/**
+    Creates a new user account and adds it to the system.
+    Checks for duplicate IDs and validates the role.
+    @param user_ID Username for login.
+    @param password User's password.
+    @param role Either "Organizer" or "Attendee".
+    @param starting_balance How much money they start with.
+*/
 void EventManager::AddUser(std::string user_ID, std::string password, std::string role, double starting_balance) {
     if (users_.find(user_ID) != users_.end()) {
         std::cout << "User ID already exists. Please choose a different ID.\n";
@@ -76,6 +105,12 @@ void EventManager::AddUser(std::string user_ID, std::string password, std::strin
     std::cout << "User created successfully!"<<std::endl;
 }
 
+/**
+    Logs in a user by checking their credentials.
+    @param user_ID Username to login with.
+    @param password Password to check.
+    @return Pointer to the logged in user, or nullptr if login failed.
+*/
 User* EventManager::LoginUser(std::string user_ID, std::string password) {
     auto it = users_.find(user_ID);
     
@@ -94,6 +129,10 @@ User* EventManager::LoginUser(std::string user_ID, std::string password) {
     return it->second;
 }
 
+
+/**
+    Displays all events in the system to the console.
+*/
 void EventManager::DisplayAllEvents() {
     if (events_.empty()) {
         std::cout << "No events available."<<std::endl;
@@ -106,6 +145,10 @@ void EventManager::DisplayAllEvents() {
     }
 }
 
+/**
+    Displays only events that are currently available for purchase.
+    Checks for expired holds first, then shows events with open sales and tickets.
+*/
 void EventManager::DisplayAvailableEvents() {
     AutoCheckExpiredHolds();
 
@@ -125,8 +168,18 @@ void EventManager::DisplayAvailableEvents() {
     }
 }
 
-Event* EventManager::CreateEventFactory(std::string type, std::string subtype, double price,
-                                         std::string ticket_tier, int inventory, Organizer* organizer) {
+/**
+    Factory method that creates the right type of event based on type and subtype.
+    Supports all 15 event combinations (5 types x 3 subtypes each).
+    @param type Main category (Music, Sports, Theatre, Convention, Workshop).
+    @param subtype Specific type (Pop, Baseball, Comedy, etc.).
+    @param price Ticket price.
+    @param ticket_tier Ticket tier (VIP, Standard, Economy).
+    @param inventory Number of tickets available.
+    @param organizer Who's creating this event.
+    @return Pointer to the newly created event, or nullptr if invalid type/subtype.
+*/
+Event* EventManager::CreateEventFactory(std::string type, std::string subtype, double price,std::string ticket_tier, int inventory, Organizer* organizer) {
     int event_id = RetrieveEventID();
     Event* new_event = nullptr;
     
@@ -181,6 +234,12 @@ Event* EventManager::CreateEventFactory(std::string type, std::string subtype, d
     return new_event;
 }
 
+
+/**
+    Looks up an event by its ID number.
+    @param event_id The ID to search for.
+    @return Pointer to the event if found, nullptr otherwise.
+*/
 Event* EventManager::GetEventByID(int event_id) {
     auto it = events_.find(event_id);
     if (it != events_.end()) {
@@ -189,11 +248,20 @@ Event* EventManager::GetEventByID(int event_id) {
     return nullptr;
 }
 
+
+/**
+    Adds a transaction to the history and logs it to CSV.
+    @param trans Pointer to the transaction to add.
+*/
 void EventManager::AddTransaction(Transaction* trans) {
     transaction_history_.push_back(trans);
     LogTransactionToCSV(trans);
 }
 
+/**
+    Writes a transaction to the transactions.csv file.
+    @param trans Transaction to log.
+*/
 void EventManager::LogTransactionToCSV(Transaction* trans) {
     std::ofstream outfile("transactions.csv", std::ios::app);
     
@@ -214,6 +282,11 @@ void EventManager::LogTransactionToCSV(Transaction* trans) {
     }
 }
 
+/**
+    Gets all transactions for a specific organizer.
+    @param organizer_id The organizer's user ID.
+    @return Vector of transaction pointers for that organizer.
+*/
 std::vector<Transaction*> EventManager::GetOrganizerTransactions(std::string organizer_id) {
     std::vector<Transaction*> result;
     
@@ -226,13 +299,20 @@ std::vector<Transaction*> EventManager::GetOrganizerTransactions(std::string org
     return result;
 }
 
-// Timeout management
+/**
+    Checks all events for expired ticket holds and releases them.
+    Makes tickets available again if the 15 minute timer ran out.
+*/
 void EventManager::CheckAndReleaseExpiredHolds() {
     for (auto& pair : events_) {
         pair.second->ReleaseExpiredHolds();
     }
 }
 
+/**
+    Automatically checks for expired holds every 30 seconds.
+    Prevents constant checking while still being responsive.
+*/
 void EventManager::AutoCheckExpiredHolds() {
     time_t current_time = time(nullptr);
     
@@ -243,7 +323,12 @@ void EventManager::AutoCheckExpiredHolds() {
     }
 }
 
-// CSV operations
+
+/**
+    Loads user data from a CSV file.
+    Skips the header line and creates users for each row.
+    @param filename Path to the CSV file.
+*/
 void EventManager::LoadUsersFromCSV(std::string filename) {
     std::ifstream infile(filename);
     
@@ -273,6 +358,12 @@ void EventManager::LoadUsersFromCSV(std::string filename) {
     std::cout << "Loaded users from " << filename <<std::endl;
 }
 
+
+/**
+    Loads event history from a CSV file.
+    Creates events for organizers that exist in the system.
+    @param filename Path to the CSV file.
+*/
 void EventManager::LoadEventsFromCSV(std::string filename) {
     std::ifstream infile(filename);
     
@@ -312,15 +403,26 @@ void EventManager::LoadEventsFromCSV(std::string filename) {
     std::cout << "Loaded events from " << filename <<std::endl;
 }
 
+
+/**
+    Clears the terminal by printing newlines.
+*/
 void EventManager::ClearTerminal() {
     std::cout << "\n\n\n\n\n";
 }
 
+/**
+    Pauses and waits for user to press Enter before continuing.
+*/
 void EventManager::WaitForEnter() {
     std::cout << "\nPress Enter to continue...";
     std::cin.get();
 }
 
+/**
+    Main program loop - shows the main menu and handles user choice.
+    Lets users login, create accounts, or view events.
+*/
 void EventManager::RunMainMenu() {
     bool running = true;
     
@@ -405,6 +507,11 @@ void EventManager::RunMainMenu() {
     }
 }
 
+/**
+    Runs the organizer menu loop.
+    Shows options for creating events, viewing sales data, managing events, etc.
+    @param org Pointer to the logged in organizer.
+*/
 void EventManager::RunOrganizerMenu(Organizer* org) {
     bool logged_in = true;
     
@@ -519,6 +626,11 @@ void EventManager::RunOrganizerMenu(Organizer* org) {
     }
 }
 
+/**
+    Runs the attendee menu loop.
+    Shows options for viewing events, holding tickets, and making purchases.
+    @param att Pointer to the logged in attendee.
+*/
 void EventManager::RunAttendeeMenu(Attendee* att) {
     bool logged_in = true;
     
