@@ -7,7 +7,7 @@
 
 ## NAVIGATE TO THE STARTER CODE FOLDER
 ```bash
-cd Startercode
+cd Deliverable2
 ```
 
 ## Compilation and Running
