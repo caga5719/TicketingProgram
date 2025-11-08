@@ -5,6 +5,11 @@
 4. **Convention**: Comics, Coins, Technology
 5. **Workshop**: Cars, Airplanes, Photography
 
+## NAVIGATE TO THE STARTER CODE FOLDER
+```bash
+cd Startercode
+```
+
 ## Compilation and Running
 
 ### Compile the program:
